@@ -18,8 +18,10 @@ https://github.com/lefttosolve2/open-math-agents/pull/36751
 registration-statement.lean.txt is its exact snapshot, including its one
 required registration placeholder. It is not imported by the research proof.
 
-The combined submission-proof.lean.txt is being checked separately under the
-site submission rules. This publication does not claim upstream acceptance.
+The combined submission-proof.lean.txt also passed the official tools/check.sh
+under the site submission rules. submission-proof-verdict.json records ACCEPTED
+and the standard-axiom audit of OMA.solution. This is local verification, not
+a claim of upstream proof acceptance.
 
 To reproduce the original proof in the pinned Lean 4.33.1 / Mathlib environment:
   cd .oma/formal-conjectures
