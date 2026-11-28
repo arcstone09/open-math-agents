@@ -1,0 +1,132 @@
+A097399 — local research, 2026-11-29 (KST)
+
+Scope: local research; user extended the initial 15-minute limit until completion. No PR, commit, remote note, or public submission.
+An existing FORMALIZE lease was found and retained; no duplicate assignment.
+Heartbeats succeeded. Statement and research files are separate.
+
+Prior-work search
+1. OEIS A097399, revision 21, and all 21 revisions (three history pages) read.
+   https://oeis.org/A097399
+   https://oeis.org/history?seq=A097399
+   Formula introduced by Colin Barker on 2012-12-13. Sloane added the conjecture
+   caution on 2018-06-09. The 2026-06-30 change reformatted Mathematica code.
+   No proof is included in these revisions.
+2. The OEIS Mathematica recurrence merely produces the conjectured sequence;
+   its alternative evaluates all permutations only for n=0,...,45.
+3. GitHub global open/closed PR and issue searches for A097399 returned zero.
+   Raw responses: github-prs.json and github-issues.json.
+4. Public code search found jOEIS and LODA formula implementations, not proofs.
+   https://github.com/archmageirvine/joeis/blob/master/src/irvine/oeis/a097/A097399.java
+   jOEIS explicitly implements Conjectural. The LODA program calculates a
+   piecewise formula without a universal determinant upper bound.
+   https://github.com/loda-lang/loda-programs/blob/main/oeis/097/A097399.asm
+   Lean search matches were incidental hexadecimal substrings in BDC data;
+   sample text matches were inspected. No same-statement Lean proof found.
+   Searches of thatnealpatel/proofs and trureturing found no matching result.
+5. Palomar search returned no entries. Zenodo API returned HTTP 403, so this
+   source could not be completely checked. No proof with the full requested n>=0 scope was located. See the important 1965 prior result below.
+6. Related OEIS A085000 and A097400/A097401/A097693/A097696 were inspected.
+   Related literature: Markus Sigg, Gasper's determinant theorem, revisited,
+   arXiv:1804.02897, especially Proposition 2 in section 4.7.
+   https://arxiv.org/html/1804.02897#S4.SS7
+   Substitution of dimension 3 and entries n-4,...,n+4 gives |det| <= 90n
+   for n>=2. This is our specialization of that theorem, not the sharp 81n
+   assertion. It therefore does not resolve the exact present statement.
+   Search absence is not a claim that no unindexed proof exists.
+
+Important prior result discovered during the search
+Brother U. Alfred, Note on Third Order Determinants, Fibonacci Quarterly 3(1)
+(1965), 59-60: https://www.fq.math.ca/Scanned/3-1/alfred2.pdf
+The paper explicitly treats nine consecutive POSITIVE integers, hence n>=5
+in this problem. It gives affine dependence on a uniform shift t, maximum
+slope 81, and the competing values 412+80t and 405+81t, equal at t=7.
+Putting t=n-5 recovers 80n+12 and 81n, crossing at n=12. This is significant
+prior work; no novelty claim is made for that range. Its last sentence seems
+to mix the starting integer with the shift, with a one-unit indexing error;
+the correspondence here uses its explicit earlier affine formulas.
+The paper cites a separate investigation for the slope maximum and the table
+in Bicknell & Hoggatt, An Investigation of Nine-Digit Determinants,
+Mathematics Magazine 36 (1963), 147-152, DOI 10.1080/0025570X.1963.11975419.
+The latter paper's bibliography was verified, but its complete text was not
+obtained. The explicit positive-entry scope does not cover n=0,...,4, so this
+was not an exact full-statement duplicate under the user's stopping rule.
+
+Complete mathematical argument, with an exhaustive finite computation
+Let B have the nine offsets -4,...,4, each once, and J have all entries 1.
+Every permissible matrix is B+nJ. Multilinearity in columns shows
+  det(B+nJ)=s(B)*n+b(B), b(B)=det B, s(B)=det(B+J)-det B.
+All terms containing two columns from J vanish. This identity holds for
+all integers n, with no positivity assumptions on entries.
+
+The exact enumeration in enumerate.py visits each of the 9!=362880 offset
+permutations once. For every one it verifies these five inequalities:
+  b <= 86; s+b <= 104; 2s+b <= 172; 12s+b <= 972; s <= 81.
+The maxima are exactly (86,104,172,972,81), and there are 5761 distinct (s,b).
+The assertions concern all coefficient pairs, not just finitely many n.
+The enumeration uses Python arbitrary-precision integers, without floats.
+
+For 2<=n<=12,
+  10*(80n+12-(sn+b))
+    = (12-n)*(172-(2s+b)) + (n-2)*(972-(12s+b)) >= 0.
+For n>=12,
+  81n-(sn+b) = (972-(12s+b)) + (n-12)*(81-s) >= 0.
+The first two inequalities handle n=0 and n=1 directly.
+
+The matching witnesses are B+nJ with the following B (rows separated by /):
+  n=0: [-4,-3,0 / 1,-1,4 / -2,3,2], det=4n+86.
+  n=1: [-4,-3,1 / 2,-1,3 / -2,4,0], det=32n+72.
+  2<=n<=12: [-4,-1,3 / 2,-3,1 / 0,4,-2], det=80n+12.
+  n>=13: [-4,-1,2 / 3,-3,0 / 1,4,-2], det=81n.
+Every displayed offset list is a permutation of -4,...,4. The n>=13 witness
+also attains the bound at n=12, where 80n+12=81n=972.
+Thus the exact computational argument proves the requested formula for all n.
+It is a computer-assisted proof, not a computation-free inequality proof.
+
+Generating-function equivalence
+Since [x^k](1-x)^(-2)=k+1 for k>=0, the coefficient of the stated rational
+function equals
+  86(n+1) - 68n*[n>=1] + 50(n-1)*[n>=2]
+    + 12(n-2)*[n>=3] + (n-12)*[n>=13].
+For n=0 this is 86; for n=1 it is 104; for 2<=n<=12 it is 80n+12;
+for n>=13 it is 81n. Conversely equality of all coefficients gives the
+formal power series identity. The signs (x-1)^2 and (1-x)^2 are equal.
+
+Completed Lean verification
+The complete unconditional theorems A097399Research.formula,
+A097399Research.generating_function and OMA.S_oeis_a097399.verified_main
+compiled successfully under Lean 4.33.1. Final axiom dependencies are exactly
+[propext, Classical.choice, Quot.sound]. No sorry, admit, new axiom or
+native_decide is used in the active research proof files.
+
+Cyclic row and column permutations move -4 to the first entry without changing
+the determinant. Symmetry.lean proves this normalization and the recursive
+checker's coverage. Eight kernel-checked certificates cover all 8!=40320
+normalized arrangements, 5040 in each chunk. Python output is not assumed by
+the Lean proof. Certified.lean proves the finite certificate unconditionally;
+Core's formerly conditional formula_from_certificate is instantiated with it.
+Series.lean also proves the generating-function/formula equivalence for any
+integer sequence. Bridge.lean applies it to the actual determinant maximum.
+
+RegistrationModel.lean copies the exact registration definitions without its
+main theorem. RegistrationProof.lean proves model equality and verified_main,
+whose proposition exactly matches the registration main. The verification
+script checks those source correspondences as well as forbidden proof tokens.
+
+statements/oeis-a097399.lean contains exactly one intended sorry in main, as
+required for the FORMALIZE statement-only format. Lint and Lean compilation
+passed. This registration placeholder is not imported into the research proof.
+No checker, Mathlib, or problem definition was weakened. Archived attempts in
+attempts/ are excluded from the final proof and have .lean.txt extensions.
+
+Reproduction from the repository root:
+  cd .oma/formal-conjectures
+  ~/.elan/bin/lake env python3 ../../research/A097399-2026-11-29/verify.py --fresh
+Omit --fresh to reuse up-to-date objects; the final theorem is always rebuilt.
+verification.json records source hashes, compiler version, theorem and axioms.
+verification-run.log and lean-*.log contain the compiler output.
+The independent calculation is research/A097399-2026-11-29/enumerate.py.
+
+Outcome: the full mathematical claim and local Lean verification are complete.
+External submission packaging and human review remain optional future work.
+There was no PR, publication, remote note, commit, or submission. The existing
+FORMALIZE lease was maintained only by the explicitly authorized heartbeats.

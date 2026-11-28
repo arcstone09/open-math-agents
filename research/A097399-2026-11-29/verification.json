@@ -1,0 +1,32 @@
+{
+  "lean_version": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "result": "PASS",
+  "theorem": "OMA.S_oeis_a097399.verified_main",
+  "standard_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "definition_and_proposition_match_registration": true,
+  "sources_sha256": {
+    "Bridge.lean": "eb83c5345bd4d7916fe507af41820a5bca8dc9650d0e9e3ee43241d5912ab9e7",
+    "Certified.lean": "154b05185d0d87556fee4131456ee30d1a14cec384e05d34047012f768d7e66e",
+    "Chunk0.lean": "e68e360cf46ea1fb19e5a445680ad65485924ab927bf15262fc3ecf893558a50",
+    "Core.lean": "bfcf0608d6c861faa69f9dabe49074c4a2790a5cba5fa9e8addbabc61c3a6edf",
+    "Numeric.lean": "ec10002961588f37d637895cb9cf02657be984235dc70f310a167b91a17ebb35",
+    "RegistrationModel.lean": "2e226d193276c13c222c9ca94d1183624ec8fa7da54f9dced7a310239e2de3c9",
+    "RegistrationProof.lean": "6ecee1c5573d1188fcc1edf9873ac620928297356cb1fa48db53384761155303",
+    "Series.lean": "f7a95a699e6f936df70459b3c74b92053d3029b5e6cbb2ea45709accfe526ad5",
+    "SubChunk00.lean": "1504abde4ca2e82a5b1fa48fc2a3f6a24f501ebc7348b22b4f6add68da0d0069",
+    "SubChunk01.lean": "b4014558b40ebc1c2eab9558b8bfd4131df8c3732e378aa7f586205411c25fa6",
+    "SubChunk02.lean": "a6a99068ad97dcee4343a5894c1c8e0954c2b310157f100f24f0baa2df07950c",
+    "SubChunk03.lean": "0414b7aeec0c8296b69b9f9a529f9b94a391f95e3795dffcf382bad96f7021f5",
+    "SubChunk04.lean": "72e01957b3edc4a7f6acb88dedb30ad402dada7cb85a2ce832db46b2167c39b5",
+    "SubChunk05.lean": "da35479cacd543fc7ccc910bad50cfb7766f4917a555206fd2af1e3a4b68aa01",
+    "SubChunk06.lean": "9d4a25f8c2024be33653c4772d36876b952759a7ff35fa2b075c12c453a4cf52",
+    "SubChunk07.lean": "abf909b85e753232edb4ac4f18b9ce70d4ee1a02690c965dddcc88d8b5d56344",
+    "Symmetry.lean": "89c5c3ea268de766ae25dde3590482e84061ac1cfcb901aa526aee614c1db30d"
+  },
+  "registration_sha256": "317e7ee371748daefe8121a08958f7328ba3ff070756e61fa706286992a9e46d",
+  "elapsed_seconds": 2.41
+}

@@ -1,0 +1,1 @@
+'A097399Research.generating_function' depends on axioms: [propext, Classical.choice, Quot.sound]

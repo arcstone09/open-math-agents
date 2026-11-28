@@ -1,0 +1,21 @@
+CACHED Core
+CACHED Numeric
+CACHED Symmetry
+CACHED Series
+CACHED SubChunk00
+CACHED SubChunk01
+CACHED SubChunk02
+CACHED SubChunk03
+CACHED SubChunk04
+CACHED SubChunk05
+CACHED SubChunk06
+CACHED SubChunk07
+ELAPSED 0.0 seconds
+CACHED Chunk0
+CACHED Certified
+CACHED Bridge
+CACHED RegistrationModel
+RegistrationProof 'OMA.S_oeis_a097399.model_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_oeis_a097399.verified_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS: complete theorem, matching registration, audited axioms.
