@@ -2,13 +2,18 @@ name: Submit A384616 proof after statement merge
 
 on:
   workflow_dispatch:
+    inputs:
+      rehearsal:
+        description: Test with GitHub's merge preview without publishing a branch or PR
+        type: boolean
+        default: false
   schedule:
     # Queue the next runner before the current polling window ends.
     - cron: '14 */2 * * *'
 
 permissions: {}
 concurrency:
-  group: submit-a384616
+  group: submit-a384616-${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal && 'rehearsal' || 'live' }}
   cancel-in-progress: false
 
 env:
@@ -17,6 +22,8 @@ env:
   PROOF: proofs/oeis-a384616.lean
   PROOF_SHA: 1e0f91dff75dc9bff8f6a2acddac5d5a32c9d7ce
   STATEMENT_SHA: d6eccc8e5bd347785b2a6eda00c78dc1134454b6
+  PROJECT_PIN: 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+  REHEARSAL: ${{ github.event_name == 'workflow_dispatch' && inputs.rehearsal }}
 
 jobs:
   check:
@@ -47,7 +54,7 @@ jobs:
                   echo 'Statement PR closed without merging.' >> "$GITHUB_STEP_SUMMARY"
                   echo 'finished=true' >> "$GITHUB_OUTPUT"
                   exit 0 ;;
-                open) ;;
+                open) if [[ "$REHEARSAL" == true ]]; then break; fi ;;
                 *) echo "::error::Unexpected PR state: $state"; exit 1 ;;
               esac
             else
@@ -66,7 +73,12 @@ jobs:
             echo 'finished=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          base=$(gh api "repos/$UPSTREAM/git/ref/heads/main" --jq .object.sha)
+          if [[ "$REHEARSAL" == true && "$state" == open ]]; then
+            base=$(gh api "repos/$UPSTREAM/pulls/38653" --jq .merge_commit_sha)
+            [[ "$base" =~ ^[0-9a-f]{40}$ ]]
+          else
+            base=$(gh api "repos/$UPSTREAM/git/ref/heads/main" --jq .object.sha)
+          fi
           objects=$(gh api graphql -f query='query($statement:String!, $proof:String!) {
             repository(owner:"lefttosolve2", name:"open-math-agents") {
               statement:object(expression:$statement){oid} proof:object(expression:$proof){oid}
@@ -87,7 +99,7 @@ jobs:
     needs: check
     if: needs.check.outputs.ready == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     permissions:
       contents: write
     outputs:
@@ -99,26 +111,40 @@ jobs:
           BASE: ${{ needs.check.outputs.base }}
         run: |
           set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
           ref="refs/heads/$BRANCH"
-          refs=$(gh api "$repo/git/matching-refs/heads/$BRANCH")
-          head=$(jq -r --arg ref "$ref" '.[] | select(.ref == $ref) | .object.sha' <<< "$refs")
-          if [[ -z "$head" ]]; then
-            tree=$(gh api "$repo/git/commits/$BASE" --jq .tree.sha)
-            new_tree=$(jq -n --arg base "$tree" --arg path "$PROOF" --arg sha "$PROOF_SHA" \
-              '{base_tree:$base,tree:[{path:$path,mode:"100644",type:"blob",sha:$sha}]}' |
-              gh api "$repo/git/trees" --input - --jq .sha)
-            head=$(jq -n --arg base "$BASE" --arg tree "$new_tree" \
-              '{message:"Prove the ladder formula for OEIS A384616",tree:$tree,parents:[$base]}' |
-              gh api "$repo/git/commits" --input - --jq .sha)
-            gh api "$repo/git/refs" -f ref="$ref" -f sha="$head" --silent
+          git init --quiet
+          git remote add upstream "https://github.com/$UPSTREAM.git"
+          git remote add fork "https://github.com/$GITHUB_REPOSITORY.git"
+          git config credential.https://github.com.helper '!gh auth git-credential'
+          git config user.name 'arcstone09'
+          git config user.email '111217431+arcstone09@users.noreply.github.com'
+          # Fetch the upstream objects through Git itself before building the proof commit.
+          git fetch --quiet --no-tags --filter=blob:none upstream "$BASE"
+          [[ "$(git rev-parse "$BASE:statements/oeis-a384616.lean")" == "$STATEMENT_SHA" ]]
+          git show "$BASE:data/catalog.json" | jq -e --arg pin "$PROJECT_PIN" '.meta.upstreamCommit == $pin' > /dev/null
+          [[ -z "$(git ls-tree "$BASE" -- "$PROOF")" ]]
+
+          head=$(git ls-remote --refs fork "$ref" | cut -f1)
+          if [[ -n "$head" ]]; then
+            git fetch --quiet --no-tags --filter=blob:none fork "$head"
+          else
+            blob=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs/$PROOF_SHA" --jq .content |
+              base64 --decode | git hash-object -w --stdin)
+            [[ "$blob" == "$PROOF_SHA" ]]
+            git read-tree "$BASE"
+            git update-index --add --cacheinfo "100644,$blob,$PROOF"
+            head=$(git commit-tree "$(git write-tree)" -p "$BASE" -m 'Prove the ladder formula for OEIS A384616')
           fi
-          diff=$(gh api "$repo/compare/$BASE...$head")
-          jq -e --arg path "$PROOF" --arg sha "$PROOF_SHA" \
-            '(.files | length) == 1 and .files[0].filename == $path and
-             .files[0].status == "added" and .files[0].sha == $sha' <<< "$diff" > /dev/null
+          [[ "$(git rev-parse "$head:$PROOF")" == "$PROOF_SHA" ]]
+          [[ "$(git rev-parse "$head:statements/oeis-a384616.lean")" == "$STATEMENT_SHA" ]]
+          [[ "$(git diff --no-renames --name-status "$BASE...$head")" == $'A\t'"$PROOF" ]]
+          push_options=()
+          if [[ "$REHEARSAL" == true ]]; then push_options+=(--dry-run); fi
+          # An empty expected value permits creating a missing ref and rejects replacing one.
+          # If a prior run already pushed this exact head, Git reports it as up to date.
+          git push "${push_options[@]}" --force-with-lease="$ref:" fork "$head:$ref"
           echo "head=$head" >> "$GITHUB_OUTPUT"
-          echo "[Prepared proof branch](https://github.com/$GITHUB_REPOSITORY/tree/$BRANCH)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Checked the one-file proof commit against upstream $BASE (rehearsal: $REHEARSAL)." >> "$GITHUB_STEP_SUMMARY"
 
   submit:
     needs: prepare
@@ -137,7 +163,18 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$GH_TOKEN" ]]; then
-            echo 'The proof branch is ready. Add A384616_PR_TOKEN to the a384616-submission environment to enable publication.' >> "$GITHUB_STEP_SUMMARY"
+            echo '::error::A384616_PR_TOKEN is missing from the submission environment.'
+            exit 1
+          fi
+          [[ "$(gh api user --jq .login)" == arcstone09 ]]
+          if [[ "$REHEARSAL" == true ]]; then
+            echo 'Verified submission account arcstone09. No proof branch or PR was published.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          existing=$(gh api "repos/$UPSTREAM/pulls?state=all&base=main&head=arcstone09:$BRANCH" --jq '.[0].html_url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Proof PR already submitted: $existing" >> "$GITHUB_STEP_SUMMARY"
+            echo 'submitted=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)
@@ -162,7 +199,7 @@ jobs:
 
   finish:
     needs: [check, submit]
-    if: always() && (needs.check.outputs.finished == 'true' || needs.submit.outputs.submitted == 'true')
+    if: always() && !inputs.rehearsal && (needs.check.outputs.finished == 'true' || needs.submit.outputs.submitted == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
