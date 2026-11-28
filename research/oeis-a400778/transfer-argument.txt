@@ -1,0 +1,235 @@
+OEIS A400778: column-transfer argument and formalization status
+2026-11-29 KST
+
+STATUS (2026-11-29 05:05 KST)
+
+The complete registered three-claim target passed Lean at 2026-11-28T20:05:47Z
+in CompleteProofParts.lean. Its only axioms are propext, Classical.choice and
+Quot.sound. All geometric counting hypotheses in Assembly.lean are discharged
+by Automaton2, Automaton3 and Automaton4. There are no additional assumptions
+on T, and no sorry or custom axiom is used by the final theorem.
+
+The separate site submission file still needs to meet the site's 512 KiB,
+30-minute and approximately 7 GB checking limits. A completed modular proof
+and an accepted site submission are distinct statuses.
+
+Prior mathematical proof: Cyril Shtabtsovsky, Light in a box of mirrors,
+v1.0, 26 November 2026, Corollary 2(a-c).
+https://doi.org/10.5281/zenodo.24546586
+https://github.com/cyrilshtabtsovsky/light-in-a-box-of-mirrors
+The existing paper already proves the three formulas. The purpose here is
+formalization of the literal geometric model, preserving all three claims.
+
+1. THE GEOMETRY AND THE CUT
+
+The registered definitions remain unchanged. A placement is a labelled subset
+of internal sides. Each cell has four arcs, indexed NE, ES, SW, WN. An arc has
+two flags, one at each endpoint. Reflection joins the two flags at a side in
+the same cell. Transmission joins flags of equal arc-index parity in the two
+different cells. The boundary always reflects. T counts placements for which
+the equivalence closure of these joins and the along-arc joins has one nonempty
+component. Directions of traversal and geometric symmetries are not counted
+again or quotiented out.
+
+For a prefix of k columns, omit the reflection pairs at its east boundary.
+The resulting open graph has exactly 2n exposed flags. Label them 0,...,2n-1:
+the east flag of the NE arc in row r is 2r; that of ES is 2r+1.
+
+Every non-exposed flag has degree two; every exposed flag has degree one.
+Consequently a component is a path joining two exposed flags, or a closed
+component with no exposed flag. This can also be maintained directly as an
+invariant while the individual endpoint joins are processed.
+
+A closed component cannot subsequently meet an added column. Its vertices
+already have their prescribed joins, and only exposed flags attach to the
+new column. A rectangle with such a component also has nonempty east boundary,
+so it cannot become a single component after the final boundary is closed.
+
+The literal, all-length versions of the relevant rejection facts are checked
+in OpenBoundary.lean:
+  closedAway_prefix
+  closedAway_not_singleLoop
+  singleLoop_prefix_meetsCut
+These do not use a conjectured formula or an assumed recurrence for T.
+
+2. ENDPOINT SPLICING
+
+Keep the pairing of the exposed ends of every path. Joining distinct exposed
+ends a,b has two possibilities:
+
+  * If their partners are b,a, the join closes a component.
+  * Otherwise, if their partners are x,y, remove a,b and replace the pairs
+    (a,x),(b,y) by (x,y). This concatenates two paths.
+
+This description is an induction invariant for a graph initially consisting
+of disjoint arcs: adding a join changes no other component. Reject a closed
+component while any exposed ends still remain. The last boundary join is
+accepted exactly when it closes the only remaining path.
+
+FrontierCompression.lean proves the connectivity formula for joining two
+ends, the corresponding splice of an involutive pairing, and the general
+elimination of an old region whose components all meet the retained interface.
+OpenBoundary.cut_connectivity_iff applies that elimination to the original
+geometric definitions for arbitrary n and k.
+
+The final geometric proof uses independently checked component forests, so it
+does not assume that the executable list-splicing algorithm is correct. A
+forest gives a representative, parent and decreasing rank for every vertex.
+Every listed edge preserves representatives, and every non-root vertex has
+an adjacent parent of smaller rank. Induction on rank proves both directions
+of: vertices are connected if and only if their representatives agree.
+GraphCertificates.lean checks this soundness theorem for arbitrary graphs.
+
+3. THE COMPLETE LOCAL OPERATIONS
+
+Number the eight flags of a cell as 2a+e, where a is its arc index and e is
+0 or 1. Their sides are:
+  north: 0,7; east: 1,2; south: 3,4; west: 5,6.
+The four initial arc pairs are (0,1),(2,3),(4,5),(6,7).
+
+A first column has n-1 vertical-side mirror bits. Its west, north and south
+boundaries reflect. For a later column there are n interface bits followed
+by n-1 internal vertical bits, for 2^(2n-1) distinct extensions.
+
+For row r of the new column, let p be the first flag index in that cell.
+An interface mirror joins (2r,2r+1) and (p+6,p+5). With no mirror it joins
+(2r,p+5) and (2r+1,p+6). Between vertically adjacent new cells starting at
+p,q, a mirror joins (p+4,p+3) and (q,q+7); no mirror joins (p+4,q) and
+(p+3,q+7). The north and south external sides reflect. The new exposed flags
+are p+1,p+2 in each row and are relabelled 2r,2r+1.
+
+These operations are implemented independently by:
+  column_transfer.py: disjoint-set components, with rejection after construction;
+  column_splice_check.py: deletion and splicing of endpoint pairs;
+  ColumnAlgorithm.lean: executable endpoint splicing in Lean.
+
+The Lean finite certificates compare every input state and bit mask with
+an explicit successor table. Widths 2,3,4 have respectively 2,6,24 states.
+Including first-column choices, the checked case counts are 18,196,3080.
+Every one of these cases passed the Lean kernel with propext as its only
+reported axiom. No native_decide or additional axiom is used.
+
+The initial state table is closed under every extension according to these
+certificates. This is how the list of reachable states is used: no empirical
+assumption that a long enough computation found all states is needed.
+
+4. COUNTING AND MATRIX IDENTITIES
+
+Let v be the row vector counting first-column choices, M the matrix counting
+the extension choices for each ordered pair of states, and w the column
+vector indicating acceptance after closing the last boundary. The transfer
+count is v M^(k-1) w. StripAutomaton.T_eq_evolve identifies it with T once the
+initial, transition and closing certificates for that width are supplied.
+
+ColumnCounts.lean checks the entries of v and M against the successor tables,
+and checks w against the explicit boundary-closing algorithm. The matrices
+are stored in MatrixCertificates.lean and column-transfer.json.
+
+For width two:
+  v = (1,1), M = [[1,1],[3,3]], w = (0,1)^t.
+  vM = 4v and vw = 1.
+Thus the transfer count is 4^(k-1).
+
+For width three, in the state order recorded in column-transfer.json:
+  v = (1,1,1,1,0,0), w = (0,0,0,1,1,0)^t,
+  M = [[1,1,1,1,0,0],
+       [3,3,3,3,0,0],
+       [3,3,3,3,0,0],
+       [5,5,5,5,4,4],
+       [6,6,6,6,2,2],
+       [2,2,2,2,2,2]].
+The exact identity vM^2 + 16v = 16vM gives
+  f(j+2) + 16f(j) = 16f(j+1), f(0)=1, f(1)=16.
+If a is the independently defined A001353 sequence, then
+  g(j)=4^j a(j+1)
+satisfies the same initial conditions and recurrence. The natural subtraction
+in a's definition is justified by monotonicity before passing to integers.
+GeometryBridge.scaledA001353_unique checks that argument for every j.
+
+For width four, write
+  d = vM^2 + 512v - 64vM.
+This d is not zero. Its entries are either 8 or -16, in the explicit order
+recorded with the matrix. The exact identities are
+  dM = 2d and dw = 0.
+Therefore d M^j w = 0 for every j. Multiplying the defining identity for d
+by M^j w gives
+  f(j+2) + 512f(j) = 64f(j+1).
+The first values are 1,64,3584,196608. The recurrence holds from the third
+column; the site requests it only from the fourth column, and that original
+domain is retained in the target.
+
+All matrix identities and these all-j transfer recurrences are kernel checked.
+They are properties of the independently specified transfer calculation.
+The identification with T has passed for all three widths, and the full
+three-claim target has passed final assembly.
+
+5. THE UNIFORM INVARIANT AND EXACT COUNTING
+
+For a live prefix p, Represents(p,s) means:
+  (i) every component of the open flag graph meets the exposed east boundary;
+  (ii) two exposed flags are connected exactly when their indices are equal
+       or paired by state s.
+A rejected prefix instead has a component that cannot meet the east boundary.
+
+BoundaryIndex labels every retained cut flag by an old exposed end or a flag
+of the new column. ColumnNormalization proves that the physical joins depend
+only on the new interface and vertical mirror bits, uniformly in k.
+IndexedConnectivity then proves that the reduced graph is exactly the old
+state relation plus these new physical joins. PrimitiveCertificates2/3/4
+verify each physical graph edge directly against the registered atSide and
+alongArc definitions; this is not a graph model defined to produce the answer.
+
+A transition forest certificate has two possible outcomes. A live outcome
+certifies that every component reaches a new exposed end and that the new
+boundary relation is the stated next pairing. A dead outcome exhibits a
+component disjoint from all new exposed ends. TransitionSemantics proves
+that these respective certificates imply Represents for the next prefix, or
+permanent rejection. FirstSemantics establishes the initial invariant, while
+BoundaryClosure and ClosureGraphs prove the exact final acceptance condition.
+
+StripAutomaton.classify_sound iterates this invariant over every positive
+number of columns. No finite search depth is used to assert reachability:
+all initial masks enter the listed state set and all state/mask transitions
+are checked, so induction proves closure for arbitrary k.
+
+Counting uses the explicit bijection normalizedPlacementEquiv:
+  placements on n by (k+1)
+    <-> placements on n by k times the 2^(2n-1) new mirror choices.
+ChoiceCertificates proves that the bit-mask encodings are bijections, including
+the 2^(n-1) choices for the first column. Therefore, if c_j(s) counts actual
+prefix placements classified as live state s after j+1 columns,
+  c_0(s) = v(s),
+  c_(j+1)(t) = sum_s c_j(s) M(s,t),
+  T(n,j+1) = sum_s c_j(s) w(s).
+TransferCounting proves the fiber-cardinality formulas; StripAutomaton derives
+these equations from the actual placement bijections and classification.
+Thus T(n,k) = v M^(k-1) w is a theorem of the geometric model, not an assumption
+or a new definition of T. Automaton2, Automaton3 and Automaton4 have all passed this full connection.
+
+For submission size, the width-four forest is stored as paths encoded in
+base 41. A zero digit separates paths; other digits name vertices plus one.
+The decoder merely constructs candidate root/parent/rank data. All graph and
+outcome predicates are still independently decided by the Lean kernel, so
+neither the encoder nor the fact that the components look like paths is a
+trusted assumption. The width-two test of this encoding passed as well.
+
+Assembly.lean is intentionally a conditional helper, with three counting
+hypotheses. CompleteProofParts.lean discharges every one from the checked literal_transfer
+theorems. The final axiom audit confirms that no extra axioms are introduced.
+
+6. REPRODUCTION
+
+After preparing the repository's pinned Lean/Mathlib checkout:
+  python3 research/oeis-a400778/replay_complete.py
+
+The script checks source hashes and the pinned dependency commit, copies the
+unchanged registered statement into an isolated build directory, and compiles
+the 42 proof modules in dependency order. The statement intentionally contains
+its original main placeholder; the completed theorem does not depend on it,
+as confirmed by the final axiom audit.
+
+complete-proof-verification.json records the exact target, source hashes,
+compiled artifact hashes, dependency commit and final kernel-check receipt.
+parts-check/CompleteProofParts.log contains the final axiom report.
+The older proof-parts-manifest.json is an earlier partial replay and is not the
+completion record. The site single-file check is tracked separately.

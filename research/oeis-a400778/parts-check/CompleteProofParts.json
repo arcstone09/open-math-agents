@@ -1,0 +1,15 @@
+{
+  "source": "CompleteProofParts.lean",
+  "sha256": "494071dd462836ff8d0c977bcaedd24f8481fc67291a9556d135d42500b39269",
+  "exit_code": 0,
+  "ok": true,
+  "log": "parts-check/CompleteProofParts.log",
+  "axiom_reports": {
+    "OMA.S_oeis_a400778.complete_mirror_counts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "checked_at": "2026-11-28T20:05:47.800680+00:00"
+}
