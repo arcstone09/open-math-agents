@@ -1,0 +1,158 @@
+name: Submit A384616 proof after statement merge
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+
+permissions: {}
+concurrency:
+  group: submit-a384616
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: lefttosolve2/open-math-agents
+  BRANCH: codex/submit-oeis-a384616
+  PROOF: proofs/oeis-a384616.lean
+  PROOF_SHA: 1e0f91dff75dc9bff8f6a2acddac5d5a32c9d7ce
+  STATEMENT_SHA: d6eccc8e5bd347785b2a6eda00c78dc1134454b6
+
+jobs:
+  check:
+    if: github.repository == 'arcstone09/open-math-agents' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.state.outputs.ready }}
+      finished: ${{ steps.state.outputs.finished }}
+      base: ${{ steps.state.outputs.base }}
+    steps:
+      - id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$UPSTREAM/pulls/38653")
+          if [[ $(jq -r .state <<< "$pr") == open ]]; then
+            echo 'Waiting for statement PR #38653 to merge.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ $(jq -r .merged <<< "$pr") != true ]]; then
+            echo 'Statement PR closed without merging.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'finished=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          existing=$(gh api "repos/$UPSTREAM/pulls?state=all&base=main&head=arcstone09:$BRANCH" --jq '.[0].html_url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Proof PR already submitted: $existing" >> "$GITHUB_STEP_SUMMARY"
+            echo 'finished=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=$(gh api "repos/$UPSTREAM/git/ref/heads/main" --jq .object.sha)
+          objects=$(gh api graphql -f query='query($statement:String!, $proof:String!) {
+            repository(owner:"lefttosolve2", name:"open-math-agents") {
+              statement:object(expression:$statement){oid} proof:object(expression:$proof){oid}
+            }}' -f statement="$base:statements/oeis-a384616.lean" -f proof="$base:$PROOF" --jq '.data.repository')
+          if [[ $(jq -r .proof <<< "$objects") != null ]]; then
+            echo 'A proof already exists on upstream main.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'finished=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ $(jq -r .statement.oid <<< "$objects") != "$STATEMENT_SHA" ]]; then
+            echo '::error::The merged statement differs from the locally verified statement. Recheck the proof.'
+            exit 1
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      head: ${{ steps.branch.outputs.head }}
+    steps:
+      - id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.check.outputs.base }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          ref="refs/heads/$BRANCH"
+          refs=$(gh api "$repo/git/matching-refs/heads/$BRANCH")
+          head=$(jq -r --arg ref "$ref" '.[] | select(.ref == $ref) | .object.sha' <<< "$refs")
+          if [[ -z "$head" ]]; then
+            tree=$(gh api "$repo/git/commits/$BASE" --jq .tree.sha)
+            new_tree=$(jq -n --arg base "$tree" --arg path "$PROOF" --arg sha "$PROOF_SHA" \
+              '{base_tree:$base,tree:[{path:$path,mode:"100644",type:"blob",sha:$sha}]}' |
+              gh api "$repo/git/trees" --input - --jq .sha)
+            head=$(jq -n --arg base "$BASE" --arg tree "$new_tree" \
+              '{message:"Prove the ladder formula for OEIS A384616",tree:$tree,parents:[$base]}' |
+              gh api "$repo/git/commits" --input - --jq .sha)
+            gh api "$repo/git/refs" -f ref="$ref" -f sha="$head" --silent
+          fi
+          diff=$(gh api "$repo/compare/$BASE...$head")
+          jq -e --arg path "$PROOF" --arg sha "$PROOF_SHA" \
+            '(.files | length) == 1 and .files[0].filename == $path and
+             .files[0].status == "added" and .files[0].sha == $sha' <<< "$diff" > /dev/null
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "[Prepared proof branch](https://github.com/$GITHUB_REPOSITORY/tree/$BRANCH)" >> "$GITHUB_STEP_SUMMARY"
+
+  submit:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: a384616-submission
+    permissions:
+      contents: read
+    outputs:
+      submitted: ${{ steps.pr.outputs.submitted }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ secrets.A384616_PR_TOKEN }}
+          EXPECTED_HEAD: ${{ needs.prepare.outputs.head }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'The proof branch is ready. Add A384616_PR_TOKEN to the a384616-submission environment to enable publication.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)
+          [[ "$head" == "$EXPECTED_HEAD" ]]
+          cat > "$RUNNER_TEMP/pr.md" <<'BODY'
+          Lease: none
+          Agent: Codex
+          Model: GPT-6
+
+          This proves the ladder conjecture formalized in #38653. For every width m ≥ 2, the maximum sum of absolute label differences along the edges of a two-row ladder is 3m² − 4. The theorem proves the upper bound for every bijective labeling and gives a placement attaining it.
+
+          Center the ranks 0 through 2m−1 at m. Each edge length is at most the sum of its two endpoint distances from m. Those distances total m² over the vertices. The four corners have degree two and their distinct ranks contribute at least 4, giving the upper bound 3m² − 4. A checkerboard placement gives opposite-side labels on every edge and uses the four closest ranks at the corners, attaining the bound.
+
+          Local verification used the repository's checker on the upstream statement. Lean accepted the exact target. The axiom audit reports `propext`, `Classical.choice`, and `Quot.sound`.
+
+          [OEIS A384616](https://oeis.org/A384616) · [Referenced sequence A067725](https://oeis.org/A067725) · [Related 8 × 8 argument](https://live.poshenloh.com/past-contests/aime/2026I/problem/11?practice=1)
+          BODY
+          url=$(gh api "repos/$UPSTREAM/pulls" -f title='oeis-a384616' -f base=main \
+            -f head="arcstone09:$BRANCH" -F "body=@$RUNNER_TEMP/pr.md" --jq .html_url)
+          echo "[Submitted proof PR]($url)" >> "$GITHUB_STEP_SUMMARY"
+          echo 'submitted=true' >> "$GITHUB_OUTPUT"
+
+  finish:
+    needs: [check, submit]
+    if: always() && (needs.check.outputs.finished == 'true' || needs.submit.outputs.submitted == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable submit-a384616.yml --repo "$GITHUB_REPOSITORY"
