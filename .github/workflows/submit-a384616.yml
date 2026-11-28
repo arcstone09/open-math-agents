@@ -3,7 +3,8 @@ name: Submit A384616 proof after statement merge
 on:
   workflow_dispatch:
   schedule:
-    - cron: '4,14,24,34,44,54 * * * *'
+    # Queue the next runner before the current polling window ends.
+    - cron: '14 */2 * * *'
 
 permissions: {}
 concurrency:
@@ -21,7 +22,7 @@ jobs:
   check:
     if: github.repository == 'arcstone09/open-math-agents' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 340
     permissions:
       contents: read
       pull-requests: read
@@ -35,16 +36,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          pr=$(gh api "repos/$UPSTREAM/pulls/38653")
-          if [[ $(jq -r .state <<< "$pr") == open ]]; then
-            echo 'Waiting for statement PR #38653 to merge.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if [[ $(jq -r .merged <<< "$pr") != true ]]; then
-            echo 'Statement PR closed without merging.' >> "$GITHUB_STEP_SUMMARY"
-            echo 'finished=true' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          poll_until=$((SECONDS + 19800))
+          while true; do
+            next_check=$((SECONDS + 60))
+            if state=$(gh api "repos/$UPSTREAM/pulls/38653" --jq 'if .merged then "merged" else .state end'); then
+              echo "$(date -u +%FT%TZ) #38653: $state"
+              case "$state" in
+                merged) break ;;
+                closed)
+                  echo 'Statement PR closed without merging.' >> "$GITHUB_STEP_SUMMARY"
+                  echo 'finished=true' >> "$GITHUB_OUTPUT"
+                  exit 0 ;;
+                open) ;;
+                *) echo "::error::Unexpected PR state: $state"; exit 1 ;;
+              esac
+            else
+              echo '::warning::Could not read #38653. Retrying on the next check.'
+            fi
+            if (( next_check >= poll_until )); then
+              echo 'Polling window ended. The next scheduled run will continue.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            delay=$((next_check - SECONDS))
+            if (( delay > 0 )); then sleep "$delay"; fi
+          done
           existing=$(gh api "repos/$UPSTREAM/pulls?state=all&base=main&head=arcstone09:$BRANCH" --jq '.[0].html_url // empty')
           if [[ -n "$existing" ]]; then
             echo "Proof PR already submitted: $existing" >> "$GITHUB_STEP_SUMMARY"
