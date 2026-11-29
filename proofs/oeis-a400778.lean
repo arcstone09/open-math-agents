@@ -1516,6 +1516,196 @@ theorem flagNumberEquiv_val {n : ℕ} (f : Flag n 1) :
 
 end OMA.S_oeis_a400778
 
+/- Source: PrimitiveBatched4.lean; four independent kernel-checked batches -/
+
+namespace OMA.S_oeis_a400778
+open A400778Research
+
+set_option maxHeartbeats 500000000 in
+set_option maxRecDepth 32768 in
+theorem primitive_from_upper {n mask : ℕ}
+    (upper : ∀ a b : Fin (10 * n), a ≤ b →
+      (primitiveGraph n mask a b ↔ edgeRelation (primitiveEdges n mask) a b)) :
+    ∀ a b : Fin (10 * n),
+      primitiveGraph n mask a b ↔ edgeRelation (primitiveEdges n mask) a b := by
+  intro a b
+  by_cases hab : a ≤ b
+  · exact upper a b hab
+  · have hba : b ≤ a := (le_total a b).resolve_left hab
+    constructor
+    · intro h
+      have h' := (upper b a hba).mp (openRelation_symmetric (stepChoice n mask) h)
+      exact h'.elim Or.inr Or.inl
+    · intro h
+      apply openRelation_symmetric (stepChoice n mask)
+      exact (upper b a hba).mpr (h.elim Or.inr Or.inl)
+
+set_option maxHeartbeats 500000000 in
+set_option maxRecDepth 32768 in
+private theorem pg4_block0 : ∀ mask : Fin 32, ∀ a b : Fin 40, a ≤ b →
+    (primitiveGraph 4 (0 + mask.val) a b ↔ edgeRelation (primitiveEdges 4 (0 + mask.val)) a b) := by
+  intro mask
+  fin_cases mask <;> decide +kernel
+
+set_option maxHeartbeats 500000000 in
+set_option maxRecDepth 32768 in
+private theorem pg4_block1 : ∀ mask : Fin 32, ∀ a b : Fin 40, a ≤ b →
+    (primitiveGraph 4 (32 + mask.val) a b ↔ edgeRelation (primitiveEdges 4 (32 + mask.val)) a b) := by
+  intro mask
+  fin_cases mask <;> decide +kernel
+
+set_option maxHeartbeats 500000000 in
+set_option maxRecDepth 32768 in
+private theorem pg4_block2 : ∀ mask : Fin 32, ∀ a b : Fin 40, a ≤ b →
+    (primitiveGraph 4 (64 + mask.val) a b ↔ edgeRelation (primitiveEdges 4 (64 + mask.val)) a b) := by
+  intro mask
+  fin_cases mask <;> decide +kernel
+
+set_option maxHeartbeats 500000000 in
+set_option maxRecDepth 32768 in
+private theorem pg4_block3 : ∀ mask : Fin 32, ∀ a b : Fin 40, a ≤ b →
+    (primitiveGraph 4 (96 + mask.val) a b ↔ edgeRelation (primitiveEdges 4 (96 + mask.val)) a b) := by
+  intro mask
+  fin_cases mask <;> decide +kernel
+
+set_option maxHeartbeats 500000000 in
+set_option maxRecDepth 32768 in
+theorem primitive_graph_4 : ∀ mask : Fin 128, ∀ a b : Fin 40,
+    primitiveGraph 4 mask.val a b ↔ edgeRelation (primitiveEdges 4 mask.val) a b := by
+  intro mask
+  apply primitive_from_upper (n := 4) (mask := mask.val)
+  fin_cases mask
+  · exact pg4_block0 0
+  · exact pg4_block0 1
+  · exact pg4_block0 2
+  · exact pg4_block0 3
+  · exact pg4_block0 4
+  · exact pg4_block0 5
+  · exact pg4_block0 6
+  · exact pg4_block0 7
+  · exact pg4_block0 8
+  · exact pg4_block0 9
+  · exact pg4_block0 10
+  · exact pg4_block0 11
+  · exact pg4_block0 12
+  · exact pg4_block0 13
+  · exact pg4_block0 14
+  · exact pg4_block0 15
+  · exact pg4_block0 16
+  · exact pg4_block0 17
+  · exact pg4_block0 18
+  · exact pg4_block0 19
+  · exact pg4_block0 20
+  · exact pg4_block0 21
+  · exact pg4_block0 22
+  · exact pg4_block0 23
+  · exact pg4_block0 24
+  · exact pg4_block0 25
+  · exact pg4_block0 26
+  · exact pg4_block0 27
+  · exact pg4_block0 28
+  · exact pg4_block0 29
+  · exact pg4_block0 30
+  · exact pg4_block0 31
+  · exact pg4_block1 0
+  · exact pg4_block1 1
+  · exact pg4_block1 2
+  · exact pg4_block1 3
+  · exact pg4_block1 4
+  · exact pg4_block1 5
+  · exact pg4_block1 6
+  · exact pg4_block1 7
+  · exact pg4_block1 8
+  · exact pg4_block1 9
+  · exact pg4_block1 10
+  · exact pg4_block1 11
+  · exact pg4_block1 12
+  · exact pg4_block1 13
+  · exact pg4_block1 14
+  · exact pg4_block1 15
+  · exact pg4_block1 16
+  · exact pg4_block1 17
+  · exact pg4_block1 18
+  · exact pg4_block1 19
+  · exact pg4_block1 20
+  · exact pg4_block1 21
+  · exact pg4_block1 22
+  · exact pg4_block1 23
+  · exact pg4_block1 24
+  · exact pg4_block1 25
+  · exact pg4_block1 26
+  · exact pg4_block1 27
+  · exact pg4_block1 28
+  · exact pg4_block1 29
+  · exact pg4_block1 30
+  · exact pg4_block1 31
+  · exact pg4_block2 0
+  · exact pg4_block2 1
+  · exact pg4_block2 2
+  · exact pg4_block2 3
+  · exact pg4_block2 4
+  · exact pg4_block2 5
+  · exact pg4_block2 6
+  · exact pg4_block2 7
+  · exact pg4_block2 8
+  · exact pg4_block2 9
+  · exact pg4_block2 10
+  · exact pg4_block2 11
+  · exact pg4_block2 12
+  · exact pg4_block2 13
+  · exact pg4_block2 14
+  · exact pg4_block2 15
+  · exact pg4_block2 16
+  · exact pg4_block2 17
+  · exact pg4_block2 18
+  · exact pg4_block2 19
+  · exact pg4_block2 20
+  · exact pg4_block2 21
+  · exact pg4_block2 22
+  · exact pg4_block2 23
+  · exact pg4_block2 24
+  · exact pg4_block2 25
+  · exact pg4_block2 26
+  · exact pg4_block2 27
+  · exact pg4_block2 28
+  · exact pg4_block2 29
+  · exact pg4_block2 30
+  · exact pg4_block2 31
+  · exact pg4_block3 0
+  · exact pg4_block3 1
+  · exact pg4_block3 2
+  · exact pg4_block3 3
+  · exact pg4_block3 4
+  · exact pg4_block3 5
+  · exact pg4_block3 6
+  · exact pg4_block3 7
+  · exact pg4_block3 8
+  · exact pg4_block3 9
+  · exact pg4_block3 10
+  · exact pg4_block3 11
+  · exact pg4_block3 12
+  · exact pg4_block3 13
+  · exact pg4_block3 14
+  · exact pg4_block3 15
+  · exact pg4_block3 16
+  · exact pg4_block3 17
+  · exact pg4_block3 18
+  · exact pg4_block3 19
+  · exact pg4_block3 20
+  · exact pg4_block3 21
+  · exact pg4_block3 22
+  · exact pg4_block3 23
+  · exact pg4_block3 24
+  · exact pg4_block3 25
+  · exact pg4_block3 26
+  · exact pg4_block3 27
+  · exact pg4_block3 28
+  · exact pg4_block3 29
+  · exact pg4_block3 30
+  · exact pg4_block3 31
+
+end OMA.S_oeis_a400778
+
 /- Source: StateData.lean -/
 
 namespace A400778Research
@@ -4394,808 +4584,6 @@ def transition_root_4 (i : Fin 24) (mask : Fin 128)
   exact (transition_connectivity_iff (n := 4) (old_state_edges_4 i) primitive a b).trans
     ((transitionForest4 i.val mask.val).connected_iff
       (validListForest_sound _ _ (transition_forests_4 i mask).1) a b)
-
-end OMA.S_oeis_a400778
-
-/- Source: PrimitiveCertificates4Triangle.lean -/
-
-namespace OMA.S_oeis_a400778
-open A400778Research
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-def primitive_from_upper {n mask : ℕ}
-    (upper : ∀ a b : Fin (10 * n), a ≤ b →
-      (primitiveGraph n mask a b ↔ edgeRelation (primitiveEdges n mask) a b)) :
-    ∀ a b : Fin (10 * n),
-      primitiveGraph n mask a b ↔ edgeRelation (primitiveEdges n mask) a b := by
-  intro a b
-  by_cases hab : a ≤ b
-  · exact upper a b hab
-  · have hba : b ≤ a := (le_total a b).resolve_left hab
-    constructor
-    · intro h
-      have h' := (upper b a hba).mp (openRelation_symmetric (stepChoice n mask) h)
-      exact h'.elim Or.inr Or.inl
-    · intro h
-      apply openRelation_symmetric (stepChoice n mask)
-      exact (upper b a hba).mpr (h.elim Or.inr Or.inl)
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_0 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 0 a b ↔ edgeRelation (primitiveEdges 4 0) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_1 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 1 a b ↔ edgeRelation (primitiveEdges 4 1) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_2 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 2 a b ↔ edgeRelation (primitiveEdges 4 2) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_3 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 3 a b ↔ edgeRelation (primitiveEdges 4 3) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_4 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 4 a b ↔ edgeRelation (primitiveEdges 4 4) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_5 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 5 a b ↔ edgeRelation (primitiveEdges 4 5) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_6 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 6 a b ↔ edgeRelation (primitiveEdges 4 6) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_7 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 7 a b ↔ edgeRelation (primitiveEdges 4 7) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_8 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 8 a b ↔ edgeRelation (primitiveEdges 4 8) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_9 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 9 a b ↔ edgeRelation (primitiveEdges 4 9) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_10 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 10 a b ↔ edgeRelation (primitiveEdges 4 10) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_11 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 11 a b ↔ edgeRelation (primitiveEdges 4 11) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_12 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 12 a b ↔ edgeRelation (primitiveEdges 4 12) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_13 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 13 a b ↔ edgeRelation (primitiveEdges 4 13) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_14 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 14 a b ↔ edgeRelation (primitiveEdges 4 14) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_15 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 15 a b ↔ edgeRelation (primitiveEdges 4 15) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_16 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 16 a b ↔ edgeRelation (primitiveEdges 4 16) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_17 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 17 a b ↔ edgeRelation (primitiveEdges 4 17) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_18 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 18 a b ↔ edgeRelation (primitiveEdges 4 18) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_19 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 19 a b ↔ edgeRelation (primitiveEdges 4 19) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_20 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 20 a b ↔ edgeRelation (primitiveEdges 4 20) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_21 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 21 a b ↔ edgeRelation (primitiveEdges 4 21) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_22 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 22 a b ↔ edgeRelation (primitiveEdges 4 22) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_23 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 23 a b ↔ edgeRelation (primitiveEdges 4 23) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_24 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 24 a b ↔ edgeRelation (primitiveEdges 4 24) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_25 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 25 a b ↔ edgeRelation (primitiveEdges 4 25) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_26 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 26 a b ↔ edgeRelation (primitiveEdges 4 26) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_27 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 27 a b ↔ edgeRelation (primitiveEdges 4 27) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_28 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 28 a b ↔ edgeRelation (primitiveEdges 4 28) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_29 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 29 a b ↔ edgeRelation (primitiveEdges 4 29) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_30 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 30 a b ↔ edgeRelation (primitiveEdges 4 30) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_31 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 31 a b ↔ edgeRelation (primitiveEdges 4 31) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_32 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 32 a b ↔ edgeRelation (primitiveEdges 4 32) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_33 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 33 a b ↔ edgeRelation (primitiveEdges 4 33) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_34 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 34 a b ↔ edgeRelation (primitiveEdges 4 34) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_35 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 35 a b ↔ edgeRelation (primitiveEdges 4 35) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_36 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 36 a b ↔ edgeRelation (primitiveEdges 4 36) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_37 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 37 a b ↔ edgeRelation (primitiveEdges 4 37) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_38 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 38 a b ↔ edgeRelation (primitiveEdges 4 38) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_39 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 39 a b ↔ edgeRelation (primitiveEdges 4 39) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_40 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 40 a b ↔ edgeRelation (primitiveEdges 4 40) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_41 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 41 a b ↔ edgeRelation (primitiveEdges 4 41) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_42 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 42 a b ↔ edgeRelation (primitiveEdges 4 42) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_43 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 43 a b ↔ edgeRelation (primitiveEdges 4 43) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_44 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 44 a b ↔ edgeRelation (primitiveEdges 4 44) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_45 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 45 a b ↔ edgeRelation (primitiveEdges 4 45) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_46 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 46 a b ↔ edgeRelation (primitiveEdges 4 46) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_47 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 47 a b ↔ edgeRelation (primitiveEdges 4 47) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_48 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 48 a b ↔ edgeRelation (primitiveEdges 4 48) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_49 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 49 a b ↔ edgeRelation (primitiveEdges 4 49) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_50 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 50 a b ↔ edgeRelation (primitiveEdges 4 50) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_51 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 51 a b ↔ edgeRelation (primitiveEdges 4 51) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_52 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 52 a b ↔ edgeRelation (primitiveEdges 4 52) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_53 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 53 a b ↔ edgeRelation (primitiveEdges 4 53) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_54 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 54 a b ↔ edgeRelation (primitiveEdges 4 54) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_55 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 55 a b ↔ edgeRelation (primitiveEdges 4 55) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_56 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 56 a b ↔ edgeRelation (primitiveEdges 4 56) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_57 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 57 a b ↔ edgeRelation (primitiveEdges 4 57) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_58 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 58 a b ↔ edgeRelation (primitiveEdges 4 58) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_59 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 59 a b ↔ edgeRelation (primitiveEdges 4 59) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_60 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 60 a b ↔ edgeRelation (primitiveEdges 4 60) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_61 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 61 a b ↔ edgeRelation (primitiveEdges 4 61) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_62 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 62 a b ↔ edgeRelation (primitiveEdges 4 62) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_63 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 63 a b ↔ edgeRelation (primitiveEdges 4 63) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_64 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 64 a b ↔ edgeRelation (primitiveEdges 4 64) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_65 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 65 a b ↔ edgeRelation (primitiveEdges 4 65) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_66 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 66 a b ↔ edgeRelation (primitiveEdges 4 66) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_67 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 67 a b ↔ edgeRelation (primitiveEdges 4 67) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_68 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 68 a b ↔ edgeRelation (primitiveEdges 4 68) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_69 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 69 a b ↔ edgeRelation (primitiveEdges 4 69) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_70 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 70 a b ↔ edgeRelation (primitiveEdges 4 70) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_71 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 71 a b ↔ edgeRelation (primitiveEdges 4 71) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_72 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 72 a b ↔ edgeRelation (primitiveEdges 4 72) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_73 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 73 a b ↔ edgeRelation (primitiveEdges 4 73) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_74 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 74 a b ↔ edgeRelation (primitiveEdges 4 74) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_75 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 75 a b ↔ edgeRelation (primitiveEdges 4 75) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_76 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 76 a b ↔ edgeRelation (primitiveEdges 4 76) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_77 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 77 a b ↔ edgeRelation (primitiveEdges 4 77) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_78 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 78 a b ↔ edgeRelation (primitiveEdges 4 78) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_79 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 79 a b ↔ edgeRelation (primitiveEdges 4 79) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_80 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 80 a b ↔ edgeRelation (primitiveEdges 4 80) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_81 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 81 a b ↔ edgeRelation (primitiveEdges 4 81) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_82 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 82 a b ↔ edgeRelation (primitiveEdges 4 82) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_83 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 83 a b ↔ edgeRelation (primitiveEdges 4 83) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_84 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 84 a b ↔ edgeRelation (primitiveEdges 4 84) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_85 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 85 a b ↔ edgeRelation (primitiveEdges 4 85) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_86 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 86 a b ↔ edgeRelation (primitiveEdges 4 86) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_87 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 87 a b ↔ edgeRelation (primitiveEdges 4 87) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_88 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 88 a b ↔ edgeRelation (primitiveEdges 4 88) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_89 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 89 a b ↔ edgeRelation (primitiveEdges 4 89) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_90 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 90 a b ↔ edgeRelation (primitiveEdges 4 90) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_91 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 91 a b ↔ edgeRelation (primitiveEdges 4 91) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_92 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 92 a b ↔ edgeRelation (primitiveEdges 4 92) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_93 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 93 a b ↔ edgeRelation (primitiveEdges 4 93) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_94 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 94 a b ↔ edgeRelation (primitiveEdges 4 94) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_95 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 95 a b ↔ edgeRelation (primitiveEdges 4 95) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_96 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 96 a b ↔ edgeRelation (primitiveEdges 4 96) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_97 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 97 a b ↔ edgeRelation (primitiveEdges 4 97) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_98 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 98 a b ↔ edgeRelation (primitiveEdges 4 98) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_99 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 99 a b ↔ edgeRelation (primitiveEdges 4 99) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_100 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 100 a b ↔ edgeRelation (primitiveEdges 4 100) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_101 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 101 a b ↔ edgeRelation (primitiveEdges 4 101) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_102 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 102 a b ↔ edgeRelation (primitiveEdges 4 102) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_103 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 103 a b ↔ edgeRelation (primitiveEdges 4 103) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_104 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 104 a b ↔ edgeRelation (primitiveEdges 4 104) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_105 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 105 a b ↔ edgeRelation (primitiveEdges 4 105) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_106 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 106 a b ↔ edgeRelation (primitiveEdges 4 106) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_107 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 107 a b ↔ edgeRelation (primitiveEdges 4 107) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_108 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 108 a b ↔ edgeRelation (primitiveEdges 4 108) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_109 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 109 a b ↔ edgeRelation (primitiveEdges 4 109) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_110 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 110 a b ↔ edgeRelation (primitiveEdges 4 110) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_111 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 111 a b ↔ edgeRelation (primitiveEdges 4 111) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_112 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 112 a b ↔ edgeRelation (primitiveEdges 4 112) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_113 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 113 a b ↔ edgeRelation (primitiveEdges 4 113) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_114 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 114 a b ↔ edgeRelation (primitiveEdges 4 114) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_115 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 115 a b ↔ edgeRelation (primitiveEdges 4 115) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_116 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 116 a b ↔ edgeRelation (primitiveEdges 4 116) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_117 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 117 a b ↔ edgeRelation (primitiveEdges 4 117) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_118 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 118 a b ↔ edgeRelation (primitiveEdges 4 118) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_119 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 119 a b ↔ edgeRelation (primitiveEdges 4 119) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_120 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 120 a b ↔ edgeRelation (primitiveEdges 4 120) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_121 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 121 a b ↔ edgeRelation (primitiveEdges 4 121) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_122 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 122 a b ↔ edgeRelation (primitiveEdges 4 122) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_123 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 123 a b ↔ edgeRelation (primitiveEdges 4 123) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_124 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 124 a b ↔ edgeRelation (primitiveEdges 4 124) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_125 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 125 a b ↔ edgeRelation (primitiveEdges 4 125) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_126 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 126 a b ↔ edgeRelation (primitiveEdges 4 126) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-private def pg4_127 : ∀ a b : Fin 40, a ≤ b →
-    (primitiveGraph 4 127 a b ↔ edgeRelation (primitiveEdges 4 127) a b) := by decide +kernel
-
-set_option maxHeartbeats 500000000 in
-set_option maxRecDepth 32768 in
-def primitive_graph_4 : ∀ mask : Fin 128, ∀ a b : Fin 40,
-    primitiveGraph 4 mask.val a b ↔ edgeRelation (primitiveEdges 4 mask.val) a b := by
-  intro mask
-  apply primitive_from_upper (n := 4) (mask := mask.val)
-  fin_cases mask
-  · exact pg4_0
-  · exact pg4_1
-  · exact pg4_2
-  · exact pg4_3
-  · exact pg4_4
-  · exact pg4_5
-  · exact pg4_6
-  · exact pg4_7
-  · exact pg4_8
-  · exact pg4_9
-  · exact pg4_10
-  · exact pg4_11
-  · exact pg4_12
-  · exact pg4_13
-  · exact pg4_14
-  · exact pg4_15
-  · exact pg4_16
-  · exact pg4_17
-  · exact pg4_18
-  · exact pg4_19
-  · exact pg4_20
-  · exact pg4_21
-  · exact pg4_22
-  · exact pg4_23
-  · exact pg4_24
-  · exact pg4_25
-  · exact pg4_26
-  · exact pg4_27
-  · exact pg4_28
-  · exact pg4_29
-  · exact pg4_30
-  · exact pg4_31
-  · exact pg4_32
-  · exact pg4_33
-  · exact pg4_34
-  · exact pg4_35
-  · exact pg4_36
-  · exact pg4_37
-  · exact pg4_38
-  · exact pg4_39
-  · exact pg4_40
-  · exact pg4_41
-  · exact pg4_42
-  · exact pg4_43
-  · exact pg4_44
-  · exact pg4_45
-  · exact pg4_46
-  · exact pg4_47
-  · exact pg4_48
-  · exact pg4_49
-  · exact pg4_50
-  · exact pg4_51
-  · exact pg4_52
-  · exact pg4_53
-  · exact pg4_54
-  · exact pg4_55
-  · exact pg4_56
-  · exact pg4_57
-  · exact pg4_58
-  · exact pg4_59
-  · exact pg4_60
-  · exact pg4_61
-  · exact pg4_62
-  · exact pg4_63
-  · exact pg4_64
-  · exact pg4_65
-  · exact pg4_66
-  · exact pg4_67
-  · exact pg4_68
-  · exact pg4_69
-  · exact pg4_70
-  · exact pg4_71
-  · exact pg4_72
-  · exact pg4_73
-  · exact pg4_74
-  · exact pg4_75
-  · exact pg4_76
-  · exact pg4_77
-  · exact pg4_78
-  · exact pg4_79
-  · exact pg4_80
-  · exact pg4_81
-  · exact pg4_82
-  · exact pg4_83
-  · exact pg4_84
-  · exact pg4_85
-  · exact pg4_86
-  · exact pg4_87
-  · exact pg4_88
-  · exact pg4_89
-  · exact pg4_90
-  · exact pg4_91
-  · exact pg4_92
-  · exact pg4_93
-  · exact pg4_94
-  · exact pg4_95
-  · exact pg4_96
-  · exact pg4_97
-  · exact pg4_98
-  · exact pg4_99
-  · exact pg4_100
-  · exact pg4_101
-  · exact pg4_102
-  · exact pg4_103
-  · exact pg4_104
-  · exact pg4_105
-  · exact pg4_106
-  · exact pg4_107
-  · exact pg4_108
-  · exact pg4_109
-  · exact pg4_110
-  · exact pg4_111
-  · exact pg4_112
-  · exact pg4_113
-  · exact pg4_114
-  · exact pg4_115
-  · exact pg4_116
-  · exact pg4_117
-  · exact pg4_118
-  · exact pg4_119
-  · exact pg4_120
-  · exact pg4_121
-  · exact pg4_122
-  · exact pg4_123
-  · exact pg4_124
-  · exact pg4_125
-  · exact pg4_126
-  · exact pg4_127
 
 end OMA.S_oeis_a400778
 
